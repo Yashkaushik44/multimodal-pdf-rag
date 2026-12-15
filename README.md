@@ -27,42 +27,52 @@ Question → MultiVectorRetriever → prompt builder → Groq LLM → Answer (+ 
 
 ## Requirements
 
-- Python 3.10 to 3.13 (uses `match` statements; Python 3.14 and newer are not supported by some dependencies)
+- Python 3.12 is recommended for the PDF and ML dependencies.
 - A [Groq API key](https://console.groq.com/keys)
 - System dependencies for `unstructured` `hi_res` mode:
   - [Poppler](https://poppler.freedesktop.org/) (PDF rendering)
   - [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
+  - libmagic (file-type detection)
 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-pip install -r requirements.txt
+git clone https://github.com/Yashkaushik44/multimodal-pdf-rag.git
+cd multimodal-pdf-rag
 ```
 
 Install system dependencies:
 
 ```bash
 # Ubuntu/Debian
-sudo apt install poppler-utils tesseract-ocr
+sudo apt install poppler-utils tesseract-ocr libmagic1
+
+# Fedora
+sudo dnf install poppler-utils tesseract file-libs
 
 # macOS
-brew install poppler tesseract
+brew install poppler tesseract libmagic
 ```
 
-On Windows, install Poppler and Tesseract manually and add them to your `PATH`.
+On Windows, install Poppler and Tesseract manually and add them to your `PATH`. For the quickest path, use WSL with the Ubuntu/Debian commands above.
+
+Create a Python 3.12 virtual environment and install the dependencies:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+On Linux without a GPU, you can install the smaller CPU builds of PyTorch first: `python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu`, then run the requirements install. The first run may download the document-layout and embedding models.
 
 ## Configuration
 
 Copy the example environment file and add your key:
 
 ```bash
-cp .env.example .env
+cp .env.example .env              # PowerShell: Copy-Item .env.example .env
 ```
 
 ```env
@@ -73,14 +83,14 @@ Never commit `.env`. It is already listed in `.gitignore`.
 
 ## Usage
 
-1. Place your PDF at `content/test.pdf` (or change `file_path` in `main.py`).
+1. The repository includes a sample PDF at `content/test.pdf`. Use it for a first run, then replace it with your own PDF locally if you like. Only process PDFs you are allowed to send to Groq: document chunks and selected images are sent to its API.
 2. Run:
 
 ```bash
 python main.py
 ```
 
-3. Enter a question, then choose an option:
+3. Try `What is this document about?`, choose option `1`, and check the answer against the printed page numbers.
 
 | Option | Action |
 |--------|--------|
@@ -96,7 +106,7 @@ Retrieved images open in your OS default image viewer.
 .
 ├── main.py            # Full pipeline: ingest, index, query loop
 ├── content/
-│   └── test.pdf       # Your input PDF (not tracked by git)
+│   └── test.pdf       # Included sample PDF
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore

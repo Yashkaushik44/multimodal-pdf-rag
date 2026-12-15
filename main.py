@@ -1,4 +1,6 @@
+import os
 import uuid
+from pathlib import Path
 from dotenv import load_dotenv
 from unstructured.partition.pdf import partition_pdf    
 from langchain_groq import ChatGroq 
@@ -16,15 +18,21 @@ import base64
 from io import BytesIO
 from PIL import Image
 
-load_dotenv() #loads the api keys from .env
+project_dir = Path(__file__).resolve().parent
+load_dotenv(project_dir / ".env")
 
-output_path = "./content/"
-file_path = output_path + "test.pdf"
+groq_key = os.getenv("GROQ_API_KEY", "").strip()
+if not groq_key or groq_key == "your_groq_api_key_here":
+    raise SystemExit("Set GROQ_API_KEY in .env before running. See .env.example.")
+
+file_path = project_dir / "content" / "test.pdf"
+if not file_path.is_file():
+    raise SystemExit(f"PDF not found: {file_path}")
 
 #partitioning the pdf
 chunks = partition_pdf(
 
-    filename = file_path,
+    filename = str(file_path),
     infer_table_structure = True,   #extract tables
     strategy = "hi_res",   #mandatory if you need to extract tables
 
